@@ -38,7 +38,7 @@ const Coach = (() => {
   function hints(s, section) {
     const parts = sections(s), text = s.sheet || s.lyrics || '';
     const part = parts.find(p => p.name === section);
-    const chords = t => [...t.matchAll(/\[([A-G][^\]\n]*)\]/g)].map(m=>m[1]).join(' ');
+    const chords = t => [...t.matchAll(/\[([^\]\n]+)\]/g)].map(m=>m[1]).filter(ch=>/^[A-G](?:[#b♯♭])?(?:(?:maj|min|sus|dim|aug|add|omit|no|m|M|alt|[0-9#+°ø()♯♭-]))*(?:\/[A-G][#b♯♭]?)?$/.test(ch)).join(' ');
     const words = t => t.split('\n').filter(l=>!/^\s*\{.*\}\s*$/.test(l) && !/^\s*[A-Ga-g][|:]/.test(l)).join('\n').replace(/\[[^\]\n]+\]/g,'').trim();
     const seq = chords(text), lyric = words(s.lyrics||text);
     return [
@@ -49,7 +49,7 @@ const Coach = (() => {
       ['First words',part && words(part.text).split(/\s+/).slice(0,3).join(' '),{lyrics:10},section],
       ['Section lyrics',part && words(part.text),{lyrics:28},section],
       ['Section chords',part && chords(part.text),{chords:24},section],
-      ['Full lyrics',lyric,{lyrics:38}], ['Full sheet',text,{...(seq?{chords:40}:{}),...(lyric?{lyrics:38}:{}),structure:24}]
+      ['Full lyrics',lyric,{lyrics:38}], ['Full sheet',text,{...(seq?{chords:40}:{}),...(words(text)?{lyrics:38}:{}),...(/^\s*\{[^}]+\}\s*$/m.test(text)?{structure:24}:{})}]
     ].filter(h=>typeof h[1]==='number'||typeof h[1]==='string'&&h[1].trim());
   }
   function evidence(tested, difficulties, outcome, reveals) {

@@ -9,12 +9,12 @@
 <style> *{box-sizing:border-box}body{background:#141714;color:#eee;font:16px system-ui;margin:auto;max-width:850px;padding:24px}h1{font-size:40px;margin:0;color:#d8b783}p{color:#aaa}section,article{background:#222722;border:1px solid #394139;border-radius:16px;padding:18px;margin:14px 0}input,textarea,select,button{font:inherit;border:1px solid #485248;border-radius:9px;padding:12px;background:#171b17;color:#eee}input,textarea,select{width:100%;margin:5px 0}button{cursor:pointer;background:#d8b783;color:#171b17;font-weight:600}button.secondary{background:#303830;color:#eee}a{color:#d8b783} .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.pill{border-radius:20px;padding:5px 12px;display:inline-block;font-size:13px}.green{background:#254e36;color:#b8f3c8}.yellow{background:#594b20;color:#ffe39a}.red{background:#602e2e;color:#ffc0b9}h2{margin:8px 0}small{color:#aaa}label{display:block;margin-top:8px}textarea{min-height:80px}#stats{display:flex;gap:8px}#stats div{flex:1;padding:12px;background:#222722;border-radius:12px}#stats strong{display:block;font-size:26px}details{margin:12px 0;border:1px solid #485248;border-radius:10px;padding:12px}summary{cursor:pointer;color:#d8b783;font-weight:600}progress{width:100%;height:12px;accent-color:#d8b783}textarea.music{font:14px monospace;white-space:pre;overflow:auto;min-height:150px}pre{white-space:pre-wrap;overflow-wrap:anywhere}  .sheet{background:#171b17;padding:16px;border-radius:10px;overflow:auto;line-height:1.5}.sheetline{display:flex;flex-wrap:wrap;min-height:1.5em;align-items:end}.chunk{display:inline-flex;flex-direction:column;white-space:pre-wrap;min-width:0}.chord{color:#e5b96e;font-weight:700;min-height:1.5em;white-space:pre}.lyric{white-space:pre-wrap}.sheetsection{color:#aaa;font-weight:bold;margin:12px 0 4px}.tabview{white-space:pre;overflow:auto;font:14px monospace}.sheettools{display:flex;gap:6px;flex-wrap:wrap}.sheettools button{padding:8px}.songview{position:fixed;inset:0;z-index:10;background:#141714;overflow:auto;padding:18px;overscroll-behavior:contain}.songview>div{max-width:850px;margin:auto}.songview .sheet{font-size:18px}.songview header{position:sticky;top:0;background:#141714;padding:8px 0;z-index:1} body{padding-bottom:calc(100px + env(safe-area-inset-bottom));padding-top:calc(18px + env(safe-area-inset-top))}[hidden]{display:none!important}#bottomNav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#222722;border-top:1px solid #485248;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}#bottomNav button{flex:1;max-width:170px;background:transparent;color:#aaa;border:0;font-size:12px;padding:10px 2px}#bottomNav button[aria-current=page]{color:#d8b783;background:#303830}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tiles button{text-align:left;min-height:100px}.tiles small{display:block;color:inherit;font-weight:400;margin-top:6px}.songview{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}.songdetails{margin-top:10px}.songdetails>summary{padding:6px}#queue button{width:100%;margin:4px 0;text-align:left} </style>
 <link rel="stylesheet" href="studio.css"></head>
 <body>
-<header class="mast"><h1>FretLog</h1><small>Practice journal · V9</small></header>
+<header class="mast"><h1>FretLog</h1><small>Practice journal · V9.1</small><small id="awakeBadge" data-awake hidden></small></header>
 <nav id="bottomNav" aria-label="Main navigation"></nav>
 <div class="page" id="page-home">
 <section class="hero"><small>Practice studio</small>
 <h2>Ready to play?</h2><div class="actions">
-<button id="today">Start today’s session</button>
+<button id="today">Start playing</button>
 <button id="resume" class="secondary" hidden></button></div><div id="goalText"></div><small id="syncBadge">Saved on this device</small>
 </section><div class="actions">
 <button id="quickGlobal" class="secondary">＋ Quick add song</button>
@@ -43,18 +43,14 @@
 <h2>Song library</h2>
 <main id="list"></main></div>
 <div class="page" id="page-practice" hidden><p role="status" id="coachNotice"></p>
-<section id="planner">
-</section>
-<section>
-<h2>Practice studio</h2><div id="challenge"></div>
-</section>
-<section>
-<h2>Practice reminders</h2>
+<section id="playPanel"><h2>Practice</h2><div id="challenge"></div></section>
+<details id="advanced"><summary>Advanced Practice</summary><section id="advancedSetup"></section><section id="planner"></section></details>
+<small data-awake></small><details><summary>Practice reminders</summary>
 <label>Interval <select id="interval"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="120">2 hours</option></select></label>
 <label>Start <input id="startPractice" type="time" value="09:00"></label>
 <label>End <input id="endPractice" type="time" value="21:00"></label>
 <button id="practiceCalendar">Export recurring reminders</button><p id="practiceDue"></p><small>Calendar alerts work outside the app after import. Song selection happens when you open Practice; no background push service.</small>
-</section></div>
+</details></div>
 <div class="page" id="page-originals" hidden>
 <section id="originals">
 <h2>My original songs</h2>
@@ -67,6 +63,8 @@
 <button id="resetRecs" class="secondary">Reset dismissed songs</button></div><div id="recommendations"></div>
 </section></div>
 <div class="page" id="page-settings" hidden>
+<section><h2>Display</h2><label class="check"><input type="checkbox" id="awakeEnabled"> Keep Screen Awake</label>
+<label>Keep awake in<select id="awakeScope"><option value="practice">Practice mode and Jam Sessions</option><option value="app">Entire application</option><option value="sheet">Chord sheets only</option></select></label><p data-awake role="status"></p><small>Safari or your device can release the screen when the app is hidden or power is limited. Check the active indicator while playing.</small></section>
 <section>
 <h2>Practice preferences</h2>
 <label>Daily goal (minutes)<input id="dailyGoal" type="number" min="1" max="480" value="15"></label><p>Export a recurring daily calendar reminder. Open the file in your calendar and enable alerts. Your overdue songs appear at the top of the library.</p><input id="time" type="time" value="18:00">
@@ -87,8 +85,8 @@
 </section></div>
 <script src="coach-model.js"></script>
 <script src="legacy.js"></script>
-<script src="studio.js"></script>
+<script src="selection.js"></script><script src="studio.js"></script>
 <script src="sync.js"></script>
 <script src="pulse.js"></script>
-<script src="startup.js"></script>
+<script src="awake.js"></script><script src="startup.js"></script>
 </body></html>
